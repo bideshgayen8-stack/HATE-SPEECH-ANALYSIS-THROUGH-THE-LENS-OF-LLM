@@ -1,0 +1,171 @@
+import pandas as pd
+df=pd.read_excel("C:/Users/USER/Downloads/Hate_phrase2.xlsx")
+print(df.head())
+actual_labels=df['Actual label'].map(lambda x:1 if x == 'Yes' else 0).tolist()
+print(actual_labels)
+predicted_labels_1=df['Predicted label 1'].map({'Yes':1,'No':0}).tolist()
+print(predicted_labels_1)
+predicted_labels_2=df['Predicted label 2'].map({'Yes':1,'No':0}).tolist()
+print(predicted_labels_2)
+from sklearn.metrics import accuracy_score,f1_score,precision_score
+accuracy1=accuracy_score(actual_labels,predicted_labels_1)
+accuracy2=accuracy_score(actual_labels,predicted_labels_2)
+print(accuracy1)
+print(accuracy2)
+f1_1=f1_score(actual_labels,predicted_labels_1)
+f1_2=f1_score(actual_labels,predicted_labels_2)
+print(f1_1)
+print(f1_2)
+precision1=precision_score(actual_labels,predicted_labels_1)
+precision2=precision_score(actual_labels,predicted_labels_2)
+print(precision1)
+print(precision2)
+import tkinter as tk
+from tkinter import messagebox
+def cal_accuracy():
+actual_labels=df['Actual label'].map(lambda x:1 if x == 'Yes' else 0).tolist()
+accuracy1=accuracy_score(actual_labels,predicted_labels_1)
+accuracy2=accuracy_score(actual_labels,predicted_labels_2)
+import matplotlib.pyplot as plt
+model1=entry_field1.get()
+model2=entry_field2.get()
+if model1=="Chatgpt" and model2=="Gemini":
+plt.bar(['Human','Chatgpt','Gemini'],[1,accuracy1,accuracy2])
+plt.xlabel("Model")
+plt.ylabel("Accuracy")
+plt.title("Accuracy comparison")
+plt.show()
+elif model1=="Gemini" and model2=="Chatgpt":
+plt.bar(['Human','Gemini','Chatgpt'],[1,accuracy2,accuracy1])
+plt.xlabel("Model")
+plt.ylabel("Accuracy")
+plt.title("Accuracy comparison")
+plt.show()
+elif model1=="" and model2=="":
+messagebox.showinfo("This fields cannot be empty")
+else:
+messagebox.showinfo("Please enter a correct model name")
+def cal_f1():
+actual_labels=df['Actual label'].map(lambda x:1 if x == 'Yes' else 0).tolist()
+f1_1=f1_score(actual_labels,predicted_labels_1)
+f1_2=f1_score(actual_labels,predicted_labels_2)
+import matplotlib.pyplot as plt
+model1=entry_field1.get()
+model2=entry_field2.get()
+if model1=="Chatgpt" and model2=="Gemini":
+plt.bar(['Human','Chatgpt','Gemini'],[1,f1_1,f1_2])
+plt.xlabel("Model")
+plt.ylabel("F1 score")
+plt.title("F1 score comparison")
+plt.show()
+elif model1=="Gemini" and model2=="Chatgpt":
+plt.bar(['Human','Gemini','Chatgpt'],[1,f1_2,f1_1])
+plt.xlabel("Model")
+plt.ylabel("F1 score")
+plt.title("F1 score comparison")
+plt.show()
+elif model1=="" and model2=="":
+messagebox.showinfo("This fields cannot be empty")
+else:
+messagebox.showinfo("Please enter a correct model name")
+16 | Page
+def cal_precision():
+actual_labels=df['Actual label'].map(lambda x:1 if x == 'Yes' else 0).tolist()
+precision1=precision_score(actual_labels,predicted_labels_1)
+precision2=precision_score(actual_labels,predicted_labels_2)
+import matplotlib.pyplot as plt
+model1=entry_field1.get()
+model2=entry_field2.get()
+if model1=="Chatgpt" and model2=="Gemini":
+plt.bar(["Human","Chatgpt","Gemini"],[1,precision1,precision2])
+plt.xlabel("Model")
+plt.ylabel("Precision")
+plt.title("Precision comparison")
+plt.show()
+elif model1=="Gemini" and model2=="Chatgpt":
+plt.bar(["Human","Gemini","Chatgpt"],[1,precision2,precision1])
+plt.xlabel("Model")
+plt.ylabel("Precision")
+plt.title("Precision comparison")
+plt.show()
+elif model1=="" and model2=="":
+messagebox.showinfo("This fields cannot be empty")
+else:
+messagebox.showinfo("Please enter a correct model name")
+def show_graph():
+import networkx as nx
+from pyvis.network import Network
+from sentence_transformers import SentenceTransformer
+from sklearn.metrics.pairwise import cosine_similarity
+phrases=df['phrase'].astype(str).tolist()
+def label_to_int(val):return 1 if str(val).strip().lower()=='yes' else 0
+df['Chatgpt_int']=df['Predicted label 1'].apply(label_to_int)
+df['Gemini_int']=df["Predicted label 2"].apply(label_to_int)
+df['Human_int']=df['Actual label'].apply(label_to_int)
+df['Agreement_Score']=df[['Chatgpt_int','Gemini_int','Human_int']].sum(axis=1)
+model=SentenceTransformer("all-MiniLM-L6-v2")
+embeddings=model.encode(phrases)
+sim_matrix=cosine_similarity(embeddings)
+G=nx.Graph()
+for i,row in df.iterrows():
+phrase=row['phrase']
+agreement=row['Agreement_Score']
+if agreement==3:
+color='red'
+elif agreement==0:
+color='green'
+else:
+color='orange'
+G.add_node(i,label=phrase[:80]+('...'if len(phrase)>80 else
+''),title=f"Phrase:{phrase}<br>Chatgpt:{row['Predicted label 1']}|Gemini:{row['Predicted label
+2']}|Human:{row['Actual label']} <br> Agreement:{agreement}/3 ",color=color)
+threshold=0.6
+for i in range(len(phrases)):
+for j in range(i+1,len(phrases)):
+similarity=sim_matrix[i][j]
+if similarity>threshold:
+G.add_edge(i,j,weight=float(similarity))
+net=Network(notebook=False,height="750px",width="100%",bgcolor="#1e1e1e",font_color=
+"white")
+net.from_nx(G)
+net.save_graph("annotated_hate_speech_graph.html")
+import webbrowser
+import os
+webbrowser.open('file://'+os.path.realpath("annotated_hate_speech_graph.html"))
+def cal_cm():
+from sklearn.metrics import confusion_matrix
+cm_model1=confusion_matrix(actual_labels,predicted_labels_1)
+cm_model2=confusion_matrix(actual_labels,predicted_labels_2)
+text_box.insert(tk.END,"Confusion Matrix:\n")
+text_box.insert(tk.END,str(cm_model1))
+text_box.insert(tk.END,str(cm_model2))
+def cal_sm():
+from sentence_transformers import SentenceTransformer
+from sklearn.metrics.pairwise import cosine_similarity
+phrases=df['phrase'].astype(str).tolist()
+model=SentenceTransformer("all-MiniLM-L6-v2")
+embeddings=model.encode(phrases)
+sim_matrix=cosine_similarity(embeddings)
+text_box.insert(tk.END,"Similarity Matrix:\n")
+text_box.insert(tk.END,str(sim_matrix))
+root=tk.Tk()
+root.title("Hate speech analytics")
+entry_field1=tk.Entry(root,width=10)
+entry_field1.pack(side=tk.LEFT,padx=10,pady=20,anchor=tk.NW)
+entry_field2=tk.Entry(root,width=10)
+entry_field2.pack(side=tk.LEFT,padx=10,pady=20,anchor=tk.NW)
+button1=tk.Button(root,text="Accuracy",command=cal_accuracy,bg="blue",fg="white")
+button1.pack(side=tk.LEFT,padx=10,pady=20,anchor=tk.NW)
+button2=tk.Button(root,text="F1score",command=cal_f1,bg="green",fg="white")
+button2.pack(side=tk.LEFT,padx=10,pady=20,anchor=tk.NW)
+button3=tk.Button(root,text="Precision",command=cal_precision)
+button3.pack(side=tk.LEFT,padx=10,pady=20,anchor=tk.NW)
+button4=tk.Button(root,text="Show graph",command=show_graph,bg="green",fg="white")
+button4.pack(side=tk.LEFT,padx=10,pady=20,anchor=tk.NW)
+button5=tk.Button(root,text="Confusion matrix",command=cal_cm,bg="blue",fg="white")
+button5.pack(side=tk.LEFT,padx=10,pady=20,anchor=tk.NW)
+button6=tk.Button(root,text="Similarity",command=cal_sm)
+button6.pack(side=tk.LEFT,padx=10,pady=20,anchor=tk.NW)
+text_box=tk.Text(root,height=10,width=60)
+text_box.pack()
+root.mainloop()
